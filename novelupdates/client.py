@@ -23,7 +23,10 @@ class Client:
         return parsers.parseFeed(req)
 
     def search_series(self, name):
-        """Searches for a series and gets back the top 25 results (first page).
+        """Searches for a series by name.
+
+        Uses the NovelUpdates live search endpoint, which returns each match as
+        a title, series link and thumbnail. Use series_info for full metadata.
 
         Parameters
         ----------
@@ -33,10 +36,16 @@ class Client:
         Returns
         -------
         :class:`list`
-            A dictionary containing the top 25 results for the search.
-            Contains all information and links for each result.
+            A list of dictionaries, one per result, each with the title, link
+            and image for the series.
         """
-        req = self.req.get(f"https://www.novelupdates.com/?s={name}")
+        data = {
+            "action": "nd_ajaxsearchmain",
+            "strType": "desktop",
+            "strOne": name,
+            "strSearchType": "series",
+        }
+        req = self.req.post("https://www.novelupdates.com/wp-admin/admin-ajax.php", data=data)
         return parsers.parseSearch(req)
 
     def series_info(self, series_id):
@@ -44,8 +53,8 @@ class Client:
 
         Parameters
         ----------
-        id : :class:`int`
-            The id of the series. (/series/{ID})
+        series_id : :class:`str`
+            The slug of the series from its URL (/series/{series_id}).
 
         Returns
         -------
@@ -61,8 +70,8 @@ class Client:
 
         Parameters
         ----------
-        id : :class:`int`
-            The id of the series. (/series/{ID})
+        series_id : :class:`str`
+            The slug of the series from its URL (/series/{series_id}).
 
         Returns
         -------
